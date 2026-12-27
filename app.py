@@ -1,6 +1,6 @@
 """Zippto Night Owl | same Streamlit app on Community Cloud and in the browser."""
 import base64
-import html
+
 import json
 from datetime import date, timedelta
 import streamlit as st
@@ -172,7 +172,7 @@ def explore(economics=False):
         st.subheader('How a basket becomes contribution')
         st.caption('Revenue = 22% × (gross basket − discount) + fee. Contribution = revenue − rider − packaging − night store.')
         st.dataframe(pd.DataFrame([{'Item':k,'₹ per order':round(df[col].sum()/n,2),'₹ total':round(df[col].sum(),2)} for k,col in parts]),
-                     hide_index=True,use_container_width=True)
+                     hide_index=True,width='stretch')
         st.write(f"After also reversing 22% of refunds, contribution would be **{fmt('CM / order',(df.cm.sum()-.22*df.refund.sum())/n)}** per order.")
         st.caption('The store charge uses the entire store-night before any filtering. With one arm selected, it is a cost allocation. The experiment also compares variable contribution.')
     else:
@@ -195,7 +195,7 @@ def explore(economics=False):
         detail[dim] = detail[dim].map(week_label)
     ordered = [dim]+NAMES
     display = detail[ordered].round(2).rename(columns={x:x+' %' for x in ['Repeat','On time','Refund rate']})
-    st.dataframe(display,use_container_width=True,hide_index=True)
+    st.dataframe(display,width='stretch',hide_index=True)
     st.caption('Amount columns use INR. Repeat counts buyers with at least two deliveries within each slice. Night runs from midnight to 03:59 IST. Pre-launch group labels reflect later assignment.')
     st.download_button('Export breakdown',display.to_csv(index=False).encode(),'zippto-breakdown.csv','text/csv')
 
@@ -205,18 +205,18 @@ def experiment():
     st.caption('Full experiment · 28 Sep – 22 Nov · 20,902 control and 21,098 free-delivery assignments, including non-buyers.')
     note('The waiver lifted night orders per user by <b>14.85%</b> (95% CI 9.99% to 19.72%). Variable contribution fell <b>₹12.48 per assigned user</b>.')
     w = csv('weeks')
-    pair(panel('Weekly lift','Free delivery vs control · orders per assigned user',trend(w.week.tolist(),w.lift.tolist(),'Repeat')),
+    pair(panel('Weekly lift','Free delivery vs control · orders per assigned user',trend(w.week.tolist(),w.lift.tolist(),'Lift')),
          panel('The effect faded','Additional weekly orders per 1,000 assigned users',
                '<p style="font-size:28px;font-weight:700;margin:20px 0 6px">25.2 → 3.0</p>First two vs last two weeks. The drop was 22.2 per 1,000 (95% CI 16.5 to 27.9). The last two weeks alone remain compatible with zero lift.'))
     table = csv('experiment')
     table.loc[table.metric=='Relative lift (%)',['control','free']] = float('nan')
     table['95% CI'] = [f'{r.lo:+.4f} to {r.hi:+.4f}' for r in table.itertuples()]
     table['p'] = table.p.map(lambda p:'<0.001' if p<.001 else f'{p:.3f}')
-    st.dataframe(table[['metric','control','free','diff','95% CI','p']].round(4),hide_index=True,use_container_width=True)
+    st.dataframe(table[['metric','control','free','diff','95% CI','p']].round(4),hide_index=True,width='stretch')
     st.caption('Differences are free minus control. Conversion and repeat differences use percentage points. Relative lift uses percent. Two-sided user-level tests, unadjusted for multiplicity. Ratio intervals use the delta method.')
     with st.expander('Randomization checks and interpretation'):
         st.write('The 50/50 split check returned p = 0.339. The city mix test returned p = 0.492. Free-delivery users had accounts 2.95 days newer (p = 0.009). Adjusting for tenure, city, prior orders and GMV gives +0.0968 orders per user, close to +0.0966 unadjusted.')
-        st.dataframe(csv('balance').round(4),hide_index=True,use_container_width=True)
+        st.dataframe(csv('balance').round(4),hide_index=True,width='stretch')
         st.write('Store costs are shared and depend on volume. Variable contribution is the cleaner test of a fee change at the same footprint. Ratios among buyers can change with the mix of buyers.')
 
 
@@ -224,12 +224,12 @@ def outlook():
     st.subheader('Plan for 14,152 night deliveries over four weeks')
     st.caption('Forecast origin 22 November 2026 · unchanged footprint and pricing mix')
     f,g = st.columns(2)
-    f.dataframe(csv('forecast'),hide_index=True,use_container_width=True)
-    g.dataframe(csv('backtest').round(2),hide_index=True,use_container_width=True)
+    f.dataframe(csv('forecast'),hide_index=True,width='stretch')
+    g.dataframe(csv('backtest').round(2),hide_index=True,width='stretch')
     st.write('A flat forecast using the last week had the smallest mean absolute error in four rolling one-week tests. The range uses ±2 times that error as a planning scenario. Only eight launch weeks were observed.')
     st.subheader('Do night buyers order more during the day?')
     note('Night buyers averaged <b>3.439</b> daytime orders after launch. Everyone else averaged <b>3.437</b>. The gap was 0.002 orders (95% CI −0.069 to 0.073).')
-    st.dataframe(csv('daytime')[['period','no_night','night_buyer','diff','lo','hi','p']].round(4),hide_index=True,use_container_width=True)
+    st.dataframe(csv('daytime')[['period','no_night','night_buyer','diff','lo','hi','p']].round(4),hide_index=True,width='stretch')
     st.caption('Both periods span eight weeks. The comparison includes zero orders and groups people by later behavior. Assignment to free delivery also showed no clear increase in day orders (p = 0.275).')
 
 
@@ -241,7 +241,7 @@ def chat():
     prompt = None
     choices = ['Worst night margin by city','Mumbai night orders by week','Compare day and night AOV']
     for col,q in zip(st.columns(3),choices):
-        if col.button(q,use_container_width=True):
+        if col.button(q,width='stretch'):
             prompt = q
     typed = st.chat_input('Ask about orders, GMV, margin, repeat, refunds or on-time delivery')
     prompt = typed or prompt
@@ -260,7 +260,7 @@ def answers():
             st.table(pd.DataFrame(a['result']).map(lambda x:str(x)))
             st.code(a['sql'],language='sql')
     st.markdown('### Cleaning checks')
-    st.dataframe(csv('audit'),use_container_width=True,hide_index=True)
+    st.dataframe(csv('audit'),width='stretch',hide_index=True)
 
 
 rich(f'<div class="mast"><div style="display:flex;align-items:center;gap:18px"><span class="moon"></span>'
