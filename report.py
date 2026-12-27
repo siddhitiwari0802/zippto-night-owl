@@ -34,7 +34,7 @@ red='#B73E30'
 line='#DCE6E4'
 fog='#F5F8F7'
 repo='https://github.com/siddhitiwari0802/zippto-night-owl'
-live='https://siddhitiwari0802.github.io/zippto-night-owl/'
+live='https://zippto-night-owl-siddhi.streamlit.app/'
 def box(x,y,w,h,c,r=0):
     C.setFillColor(HexColor(c))
     C.roundRect(x,H-y-h,w,h,r,fill=1,stroke=0)
@@ -169,15 +169,15 @@ bridge=[('Gross order value','aov'),('Discount on goods','discount'),('Goods mar
         ('Before store costs','variable'),('Night store cost','fixed'),('Contribution','cm')]
 table(144,['INR per delivery','Night','Day'],[[k]+[f'{b.loc[z,v]:,.2f}' for z in ['Night','Day']] for k,v in bridge],
       [53,425,558],20.5,9.8,{(9,1):red,(9,2):teal,(4,1):teal,(4,2):teal})
-para(393,'Each enabled store costs ₹2,300 per night. The calendar contains 16 × 56 = 896 store-nights, including zero with no deliveries. The model splits cost across that store’s orders each night and separately expenses any empty night. All ₹2,060,800 reconcile.',sz=10.4,gap=14.4)
-sub(460,'Where does demand cover the store bill?')
+para(393,'Each enabled store costs ₹2,300 per night. All 16 × 56 = 896 scheduled store-nights had deliveries. The model divides each nightly charge among that store’s deliveries. Any empty night would keep its full cost in the ledger. All ₹2,060,800 reconcile.',sz=10.4,gap=14.4)
+sub(460,'Which cities are closest to break-even?')
 cities = df('city_band').set_index(['city','band'])
 rows=[]
 for city in ['Bengaluru','Mumbai','Gurugram','Hyderabad']:
     n=cities.loc[(city,'Night'),:]
     d=cities.loc[(city,'Day'),:]
     rows.append([city,f'{n.orders:,.0f}',f'{n.orders/224:.1f}',f'{2300/n.variable:.1f}',f'{n.cm:.2f}',f'{d.cm:.2f}'])
-table(476,['City','Nights¹','Actual²','Needed²','Night CM','Day CM'],rows,
+table(476,['City','Orders¹','Actual²','Needed²','Night CM','Day CM'],rows,
       [52,225,304,383,476,558],23,9.6,{(i,4):red for i in range(4)})
 para(611,'¹ Night deliveries.   ² Orders per store-night, actual vs break-even at observed variable contribution. CM is INR per order. City and hour detail is available in data/hourly.csv.',sz=9.4,gap=13,c=muted)
 para(658,'Midnight to 02:00 accounts for 21,077 deliveries, or 71.8% of night demand. Shortening hours saves little if the same flat store charge still applies. Test a smaller footprint first.',sz=10.5,gap=15)
@@ -186,7 +186,7 @@ foot()
 
 # 04 / Experiment
 head(4,'Randomized experiment','Free delivery bought a short-lived lift',
-     'The 42,000 assignments include everyone who placed zero night orders. The control group paid ₹25 per night order. Every free-delivery order paid ₹0. Assignment began on 28 September.')
+     'All 42,000 assigned users count, including those with zero night orders. The control group paid ₹25 per night order. Every free-delivery order paid ₹0. Assignment began on 28 September.')
 sub(153,'Are the two groups comparable?')
 para(174,'The split was 20,902 control and 21,098 free (50/50 test p = 0.339). City mix and pre-period orders looked similar (p = 0.492 and 0.826). Free accounts were 2.95 days newer (p = 0.009), a small standardized difference of 0.026. Adjusting for tenure, city, prior orders and GMV gives +0.0968 orders per person (robust 95% CI 0.0672 to 0.1264).',sz=10.4,gap=14.5)
 e=df('experiment')

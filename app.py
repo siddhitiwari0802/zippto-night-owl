@@ -100,7 +100,8 @@ def trend(weeks,values,metric,color=TEAL):
         if len(weeks)<=8 or i%2==1:
             svg.append(f'<text x="{x}" y="190" font-size="12" fill="#506973" text-anchor="middle">W{w}</text>')
         if i in [0,len(weeks)-1] and len(weeks)<13:
-            svg.append(f'<text x="{x}" y="{z-12}" font-size="12" font-weight="700" fill="{color}" text-anchor="middle">{fmt(metric,v)}</text>')
+            anchor = 'start' if i == 0 else 'end'
+            svg.append(f'<text x="{x}" y="{z-12}" font-size="12" font-weight="700" fill="{color}" text-anchor="{anchor}">{fmt(metric,v)}</text>')
     data = base64.b64encode((''.join(svg)+'</svg>').encode()).decode()
     return f'<img alt="Weekly {metric}" src="data:image/svg+xml;base64,{data}">'
 
@@ -214,15 +215,17 @@ def experiment():
     st.caption('Full experiment · 28 Sep – 22 Nov · 20,902 control and 21,098 free-delivery assignments, including non-buyers.')
     note('The waiver lifted night orders per user by <b>14.85%</b> (95% CI 9.99% to 19.72%). Variable contribution fell <b>₹12.48 per assigned user</b>.')
     w = csv('weeks')
-    pair(panel('Weekly lift','Free delivery vs control · orders per assigned user',trend(w.week.tolist(),w.lift.tolist(),'Lift')),
+    pair(panel('Weekly lift (%)','Free delivery vs control · orders per assigned user',trend(w.week.tolist(),w.lift.tolist(),'Lift')),
          panel('The effect faded','Additional weekly orders per 1,000 assigned users',
                '<p style="font-size:28px;font-weight:700;margin:20px 0 6px">25.2 → 3.0</p>First two vs last two weeks. The drop was 22.2 per 1,000 (95% CI 16.5 to 27.9). The last two weeks alone remain compatible with zero lift.'))
     table = csv('experiment')
     table.loc[table.metric=='Relative lift (%)',['control','free']] = float('nan')
     table['95% CI'] = [f'{r.lo:+.4f} to {r.hi:+.4f}' for r in table.itertuples()]
     table['p'] = table.p.map(lambda p:'<0.001' if p<.001 else f'{p:.3f}')
-    st.dataframe(table[['metric','control','free','diff','95% CI','p']].round(4),hide_index=True,width='stretch')
-    st.caption('Differences are free minus control. Conversion and repeat differences use percentage points. Relative lift uses percent. Two-sided user-level tests, unadjusted for multiplicity. Ratio intervals use the delta method.')
+    display = table[['metric','control','free','diff','95% CI','p']].round(4).rename(
+        columns={'metric':'Outcome','control':'Control','free':'Free delivery','diff':'Change','p':'p-value'})
+    st.dataframe(display,hide_index=True,width='stretch')
+    st.caption('Conversion means at least one night order. Differences are free minus control. Conversion and repeat differences use percentage points. Relative lift uses percent. Two-sided user-level tests, unadjusted for multiplicity. Ratio intervals use the delta method.')
     with st.expander('Randomization checks and interpretation'):
         st.write('The 50/50 split check returned p = 0.339. The city mix test returned p = 0.492. Free-delivery users had accounts 2.95 days newer (p = 0.009). Adjusting for tenure, city, prior orders and GMV gives +0.0968 orders per user, close to +0.0966 unadjusted.')
         st.dataframe(csv('balance').round(4),hide_index=True,width='stretch')
