@@ -88,11 +88,11 @@ def trend(weeks,values,metric,color=TEAL):
     svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 202" font-family="Arial,sans-serif">']
     for i in range(4):
         v = low+(high-low)*i/3
-        label = f'{v:,.0f}' if abs(v)>100 else f'{v:.2f}'
+        label = f'{v:,.0f}' if abs(v)>100 else f'{v:.1f}'
         svg.append(f'<path d="M58 {y(v)}H498" stroke="#e6edeb"/><text x="51" y="{y(v)+4}" text-anchor="end" font-size="11" fill="#55707b">{label}</text>')
     if low<0<high:
         svg.append(f'<path d="M58 {y(0)}H498" stroke="#81949a" stroke-dasharray="4 4"/>')
-    points = [(65+i*425/max(1,len(weeks)-1) if len(weeks)>1 else 275,y(v)) for i,v in enumerate(values)]
+    points = [(83+i*397/max(1,len(weeks)-1) if len(weeks)>1 else 275,y(v)) for i,v in enumerate(values)]
     line = ' '.join(f'{x},{z}' for x,z in points)
     svg.append(f'<polyline points="{line}" fill="none" stroke="{color}" stroke-width="3" stroke-linejoin="round"/>')
     for i,((x,z),w,v) in enumerate(zip(points,weeks,values)):
@@ -100,8 +100,8 @@ def trend(weeks,values,metric,color=TEAL):
         if len(weeks)<=8 or i%2==1:
             svg.append(f'<text x="{x}" y="190" font-size="12" fill="#506973" text-anchor="middle">W{w}</text>')
         if i in [0,len(weeks)-1] and len(weeks)<13:
-            anchor = 'start' if i == 0 else 'end'
-            svg.append(f'<text x="{x}" y="{z-12}" font-size="12" font-weight="700" fill="{color}" text-anchor="{anchor}">{fmt(metric,v)}</text>')
+            label_y = z-14 if z<128 else z+17
+            svg.append(f'<text x="{x}" y="{label_y}" font-size="12" font-weight="700" fill="{color}" stroke="white" stroke-width="3" paint-order="stroke" text-anchor="middle">{fmt(metric,v)}</text>')
     data = base64.b64encode((''.join(svg)+'</svg>').encode()).decode()
     return f'<img alt="Weekly {metric}" src="data:image/svg+xml;base64,{data}">'
 
