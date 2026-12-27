@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zippto Night Owl · Streamlit</title>
+  <meta name="description" content="Explore Zippto's late-night contribution margins, repeat purchases and fee experiment across four cities.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.css">
+  <style>
+    body {margin:0;background:#f6f8f7;color:#123442;font:16px system-ui,sans-serif}
+    #loading {max-width:600px;margin:15vh auto;padding:32px}
+    #loading a {color:#09695e} #loading p {line-height:1.65}
+    #loading small {font-weight:700;letter-spacing:2px;color:#136d64}
+  </style>
+</head>
+<body>
+  <div id="root"><div id="loading">
+    <small>ZIPPTO &nbsp; / &nbsp; NIGHT OWL</small>
+    <h1>Night deliveries lost ₹21.52 per order</h1>
+    <p>Loading the interactive Streamlit dashboard in this browser. The first visit downloads the Python runtime.</p>
+    <p><a href="./Night-Owl.pdf">Read the CFO memo and report</a> &nbsp; · &nbsp;
+    <a href="https://github.com/siddhitiwari0802/zippto-night-owl/blob/main/ANSWERS.md">See all 12 answers</a></p>
+  </div></div>
+  <script type="module">
+    const root = document.getElementById("root");
+    try {
+      const { mount } = await import("https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.js");
+      const assets = ["app.py","metrics.py","data/cells.csv.gz","data/weeks.csv","data/experiment.csv",
+        "data/balance.csv","data/daytime.csv","data/forecast.csv","data/backtest.csv",
+        "data/answers.json","data/audit.csv"];
+      const files = Object.fromEntries(await Promise.all(assets.map(async path => {
+        const r = await fetch("./"+path);
+        if (!r.ok) throw Error(path+" "+r.status);
+        return [path,new Uint8Array(await r.arrayBuffer())];
+      })));
+      mount({entrypoint:"app.py",files,requirements:["pandas","numpy"],
+        streamlitConfig:{"theme.base":"light","theme.primaryColor":"#12665f",
+          "theme.backgroundColor":"#f6f8f7","theme.secondaryBackgroundColor":"#e9efec",
+          "theme.textColor":"#142c37"}},root);
+    } catch(error) {
+      const hint = document.createElement("p");
+      hint.textContent = "Could not load the dashboard. Refresh to retry. "+error.message;
+      root.appendChild(hint);
+    }
+  </script>
+</body>
+</html>

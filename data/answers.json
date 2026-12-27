@@ -1,0 +1,164 @@
+[
+  {
+    "id": 1,
+    "question": "Delivered orders after cleaning, all 16 weeks",
+    "result": [
+      {
+        "orders": 316981
+      }
+    ],
+    "sql": "SELECT count(*) AS orders FROM delivered;"
+  },
+  {
+    "id": 2,
+    "question": "Net GMV by city since launch, ranked",
+    "result": [
+      {
+        "position": 1,
+        "city": "Bengaluru",
+        "net_gmv_inr": 32123771.74
+      },
+      {
+        "position": 2,
+        "city": "Mumbai",
+        "net_gmv_inr": 29164027.49
+      },
+      {
+        "position": 3,
+        "city": "Gurugram",
+        "net_gmv_inr": 17017372.66
+      },
+      {
+        "position": 4,
+        "city": "Hyderabad",
+        "net_gmv_inr": 16815852.52
+      }
+    ],
+    "sql": "SELECT rank() OVER (ORDER BY sum(net_gmv) DESC) AS position,\n       city, sum(net_gmv) AS net_gmv_inr\nFROM launch GROUP BY city ORDER BY position;"
+  },
+  {
+    "id": 3,
+    "question": "Night share of delivered orders (%)",
+    "result": [
+      {
+        "night_pct": 16.8904
+      }
+    ],
+    "sql": "SELECT round(100.0 * countif(band='Night') / count(*), 4) AS night_pct\nFROM launch;"
+  },
+  {
+    "id": 4,
+    "question": "Average gross order value (INR)",
+    "result": [
+      {
+        "band": "Night",
+        "aov": 475.08
+      },
+      {
+        "band": "Day",
+        "aov": 575.3
+      }
+    ],
+    "sql": "SELECT band, round(avg(gmv), 2) AS aov\nFROM launch GROUP BY band ORDER BY band DESC;"
+  },
+  {
+    "id": 5,
+    "question": "Delivered within promise (%)",
+    "result": [
+      {
+        "band": "Night",
+        "on_time_pct": 80.3122
+      },
+      {
+        "band": "Day",
+        "on_time_pct": 66.584
+      }
+    ],
+    "sql": "SELECT band, round(100 * avg(on_time), 4) AS on_time_pct\nFROM launch GROUP BY band ORDER BY band DESC;"
+  },
+  {
+    "id": 6,
+    "question": "Contribution per delivered order (INR)",
+    "result": [
+      {
+        "band": "Night",
+        "cm_per_order": -21.52
+      },
+      {
+        "band": "Day",
+        "cm_per_order": 97.17
+      }
+    ],
+    "sql": "SELECT band, round(sum(cm)/sum(units), 2) AS cm_per_order\nFROM ledger GROUP BY band ORDER BY band DESC;"
+  },
+  {
+    "id": 7,
+    "question": "Lowest night contribution per order (INR)",
+    "result": [
+      {
+        "city": "Hyderabad",
+        "cm_per_order": -52.14
+      }
+    ],
+    "sql": "SELECT city, round(sum(cm)/sum(units), 2) AS cm_per_order\nFROM ledger WHERE band='Night' GROUP BY city\nORDER BY sum(cm)/sum(units) LIMIT 1;"
+  },
+  {
+    "id": 8,
+    "question": "Night buyers with at least two night orders (%)",
+    "result": [
+      {
+        "repeaters": 7687,
+        "buyers": 8968,
+        "repeat_pct": 85.7159
+      }
+    ],
+    "sql": "WITH buyers AS (\n  SELECT customer_id, count(*) AS n FROM launch\n  WHERE band='Night' GROUP BY customer_id\n)\nSELECT countif(n>=2) AS repeaters, count(*) AS buyers,\n       round(100.0*countif(n>=2)/count(*),4) AS repeat_pct FROM buyers;"
+  },
+  {
+    "id": 9,
+    "question": "Refunded GMV as a share of gross GMV (%)",
+    "result": [
+      {
+        "band": "Night",
+        "refund_pct": 2.7188
+      },
+      {
+        "band": "Day",
+        "refund_pct": 1.8104
+      }
+    ],
+    "sql": "SELECT band, round(100.0*sum(refund)/sum(gmv),4) AS refund_pct\nFROM launch GROUP BY band ORDER BY band DESC;"
+  },
+  {
+    "id": 10,
+    "question": "Duplicate order rows removed, all statuses",
+    "result": [
+      {
+        "duplicate_rows": 3702
+      }
+    ],
+    "sql": "SELECT count(*) - count(DISTINCT order_id) AS duplicate_rows\nFROM raw_orders;"
+  },
+  {
+    "id": 11,
+    "question": "Raw rows marked UTC before cleaning",
+    "result": [
+      {
+        "utc_rows": 102224
+      }
+    ],
+    "sql": "SELECT count(*) AS utc_rows FROM raw_orders\nWHERE ends_with(created_at,'Z');"
+  },
+  {
+    "id": 12,
+    "question": "Night orders per assigned user and relative lift",
+    "result": [
+      {
+        "free_delivery": 0.746706,
+        "control": 0.650129,
+        "lift_pct": 14.855
+      }
+    ],
+    "sql": "WITH arms AS (\n  SELECT a.experiment_group, count(o.order_id)::DOUBLE /\n         count(DISTINCT a.customer_id) AS rate\n  FROM assignment a LEFT JOIN launch o\n    ON a.customer_id=o.customer_id AND o.band='Night'\n  GROUP BY 1\n), rates AS (\n  SELECT max(rate) FILTER (experiment_group='free_delivery') AS f,\n         max(rate) FILTER (experiment_group='control') AS c FROM arms\n)\nSELECT round(f,6) AS free_delivery, round(c,6) AS control,\n       round(100*(f/c-1),4) AS lift_pct FROM rates;"
+  }
+]
