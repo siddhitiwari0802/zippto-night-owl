@@ -9,7 +9,7 @@ from metrics import DATA, CITY, NAMES, metrics, breakdown, fmt, load_cells, ask
 
 st.set_page_config(page_title='Night Owl · Zippto',page_icon='🌙',layout='wide')
 REPO = 'https://github.com/siddhitiwari0802/zippto-night-owl'
-REPORT = REPO+'/blob/main/Night-Owl.pdf'
+REPORT = 'https://siddhitiwari0802.github.io/zippto-night-owl/Night-Owl.pdf'
 INK, TEAL, RED, GOLD = '#142e3a', '#087b70', '#be493a', '#ffca61'
 st.markdown("""<style>
 .block-container{max-width:1240px;padding:3.6rem 2rem 2rem}
@@ -42,6 +42,15 @@ padding:21px 26px;color:white;border-radius:15px;flex-wrap:wrap}
 .rowline span{white-space:nowrap}.bar{position:absolute;border-radius:3px;top:0;bottom:0}
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi b{font-size:20px}.pair{grid-template-columns:1fr}}
 @media(max-width:620px){.block-container{padding:3.7rem 1rem 2rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{padding:12px}.mast{padding:16px}.mast a{margin:0 14px 0 0}.kpi b{font-size:18px}.rowline{grid-template-columns:80px 1fr 78px;font-size:12px}}
+
+[data-testid=stRadioGroup]{display:flex;flex-wrap:wrap;gap:7px!important;margin:10px 0 4px}
+[data-testid=stRadioOption]{display:block!important;margin:0!important;border-radius:8px;padding:8px 13px;background:white;border:1px solid #d7e3df;color:#183845;cursor:pointer}
+[data-testid=stRadioOption][data-selected=true]{background:#133844;color:white;border-color:#133844}
+[data-testid=stRadioOption] p{font-size:.91rem;font-weight:600;color:inherit}
+[data-testid=stRadioOption]>div>div:first-child:not([data-testid=stMarkdownContainer]){display:none}
+[data-testid=stRadioOption]:focus-within{outline:2px solid #0e897b}
+.kpis{margin:6px 0 12px}.pair{margin:12px 0}.panel img{height:auto}
+.kpi{display:flex;flex-direction:column;justify-content:center}.kpi b{font-size:clamp(17px,1.5vw,22px)}
 </style>""",unsafe_allow_html=True)
 
 
@@ -197,7 +206,7 @@ def explore(economics=False):
     display = detail[ordered].round(2).rename(columns={x:x+' %' for x in ['Repeat','On time','Refund rate']})
     st.dataframe(display,width='stretch',hide_index=True)
     st.caption('Amount columns use INR. Repeat counts buyers with at least two deliveries within each slice. Night runs from midnight to 03:59 IST. Pre-launch group labels reflect later assignment.')
-    st.download_button('Export breakdown',display.to_csv(index=False).encode(),'zippto-breakdown.csv','text/csv')
+    st.caption('Use the table toolbar to search, expand or download the breakdown.')
 
 
 def experiment():

@@ -9,7 +9,7 @@ DATA = Path(__file__).resolve().parent/'data'
 CITY = ['Bengaluru','Mumbai','Gurugram','Hyderabad']
 NAMES = ['Orders','GMV','AOV','CM / order','Repeat','On time','Net GMV','Refund rate','Total CM','Buyers']
 MONEY = ['GMV','AOV','CM / order','Net GMV','Total CM']
-PERCENT = ['Repeat','On time','Refund rate']
+PERCENT = ['Repeat','On time','Refund rate','Lift']
 
 
 def load_cells():

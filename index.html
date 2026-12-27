@@ -1,47 +1,62 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zippto Night Owl · Streamlit</title>
-  <meta name="description" content="Explore Zippto's late-night contribution margins, repeat purchases and fee experiment across four cities.">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.css">
-  <style>
-    body {margin:0;background:#f6f8f7;color:#123442;font:16px system-ui,sans-serif}
-    #loading {max-width:600px;margin:15vh auto;padding:32px}
-    #loading a {color:#09695e} #loading p {line-height:1.65}
-    #loading small {font-weight:700;letter-spacing:2px;color:#136d64}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zippto Night Owl · Streamlit</title>
+<meta name="description" content="A live analysis of night delivery margins, demand and the free delivery experiment in four cities.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f8f7;color:#123442;font:15px/1.45 'Segoe UI',Arial,sans-serif}
+#full{position:fixed;inset:0;width:100%;height:100%;border:0;visibility:hidden}
+main{max-width:1240px;margin:auto;padding:35px 32px}
+header,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{color:white;border-radius:15px;background:#102e3c;padding:20px 26px}
+header b{color:#ade3d7;letter-spacing:2.5px;font-size:12px}
+h1,h2{margin:0;letter-spacing:-.6px}header a{font-weight:600;color:white;text-decoration:none;margin-right:14px}
+.mark{width:39px;height:39px;border-radius:50%;box-shadow:-10px 4px 0 #ffcd68;transform:rotate(-20deg);margin:0 3px 0 8px}
+nav{margin:15px 0;font-size:14px;color:#43646b}button,select{background:#e7eeeb;border:1px solid #d7e3df;border-radius:8px;font:inherit;color:inherit;padding:10px 12px}
+button{background:#12665f;color:white;border:0;cursor:pointer;padding:9px 16px;font-weight:600}
+select{display:block;width:100%;margin-top:6px}label,small,section span{font-size:13px;color:#506973;font-weight:600}
+fieldset{border:0;margin:0;padding:0}.filters,#numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+details{margin:14px 0;border:1px solid #d7e3df;border-radius:8px;padding:10px 15px}summary{cursor:pointer;font-size:14px}details[open] summary{margin-bottom:10px}
+#numbers{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+section,article{border-radius:13px;padding:18px;border:1px solid #dae6e2;background:white}
+section b{display:block;font-size:clamp(16px,1.6vw,23px);letter-spacing:-.6px;margin:7px 0}
+small{font-size:12px;font-weight:400}.loss{color:#b63f32}.gain{color:#087368}
+#insight,#empty{background:#e2efeb;border-left:4px solid #087368;padding:13px 16px;border-radius:0 9px 9px 0}
+h2{font-size:19px}article{margin-bottom:16px}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+td,th{padding:12px;text-align:right;border-bottom:1px solid #e2ebe7}
+th:first-child{text-align:left}thead{font-size:12px;color:#547079}.order{background:linear-gradient(to right,#d8eee7 var(--p),transparent var(--p));padding:3px 5px;border-radius:4px;min-width:80px}
+@media(max-width:950px){#numbers{grid-template-columns:repeat(3,minmax(0,1fr))}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){main{padding:15px}#numbers{grid-template-columns:repeat(2,minmax(0,1fr))}header,section{padding:13px}header a{font-size:12px;margin-right:9px}select{font-size:13px;padding:9px 5px}section b{font-size:18px}}
+</style>
 </head>
 <body>
-  <div id="root"><div id="loading">
-    <small>ZIPPTO &nbsp; / &nbsp; NIGHT OWL</small>
-    <h1>Night deliveries lost ₹21.52 per order</h1>
-    <p>Loading the interactive Streamlit dashboard in this browser. The first visit downloads the Python runtime.</p>
-    <p><a href="./Night-Owl.pdf">Read the CFO memo and report</a> &nbsp; · &nbsp;
-    <a href="https://github.com/siddhitiwari0802/zippto-night-owl/blob/main/ANSWERS.md">See all 12 answers</a></p>
-  </div></div>
-  <script type="module">
-    const root = document.getElementById("root");
-    try {
-      const { mount } = await import("https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.js");
-      const assets = ["app.py","metrics.py","data/cells.csv.gz","data/weeks.csv","data/experiment.csv",
-        "data/balance.csv","data/daytime.csv","data/forecast.csv","data/backtest.csv",
-        "data/answers.json","data/audit.csv"];
-      const files = Object.fromEntries(await Promise.all(assets.map(async path => {
-        const r = await fetch("./"+path);
-        if (!r.ok) throw Error(path+" "+r.status);
-        return [path,new Uint8Array(await r.arrayBuffer())];
-      })));
-      mount({entrypoint:"app.py",files,requirements:["pandas","numpy"],
-        streamlitConfig:{"theme.base":"light","theme.primaryColor":"#12665f",
-          "theme.backgroundColor":"#f6f8f7","theme.secondaryBackgroundColor":"#e9efec",
-          "theme.textColor":"#142c37"}},root);
-    } catch(error) {
-      const hint = document.createElement("p");
-      hint.textContent = "Could not load the dashboard. Refresh to retry. "+error.message;
-      root.appendChild(hint);
-    }
-  </script>
+<main id="quick">
+<header><div class="flex"><div class="mark"></div><div><b>ZIPPTO &nbsp; / &nbsp; OPERATIONS</b><h1>Night Owl</h1></div></div>
+<div><a href="./Night-Owl.pdf" target="_blank">CFO memo &amp; report ↗</a><a href="https://github.com/siddhitiwari0802/zippto-night-owl/blob/main/ANSWERS.md" target="_blank">12 SQL answers ↗</a><a href="https://github.com/siddhitiwari0802/zippto-night-owl" target="_blank">GitHub ↗</a></div></header>
+<nav class="flex"><span id="status" role="status">Explore the numbers while Streamlit loads the full analysis. The first visit can take a minute or two.</span><button id="open" hidden>Open Streamlit</button></nav>
+<fieldset id="filters" disabled>
+<div class="filters">
+<label>City<select id="city"><option value="">All cities</option><option>Bengaluru</option><option>Mumbai</option><option>Gurugram</option><option>Hyderabad</option></select></label>
+<label>Hour band<select id="band"><option>Night</option><option>Day</option><option value="">Day + night</option></select></label>
+<label>Week · 2026<select id="week"><option value="launch">Since launch · W9–16</option><option value="">All 16 weeks</option></select></label>
+<label>Experiment group<select id="arm"><option value="">Both groups</option><option value="control">Control</option><option value="free_delivery">Free delivery</option></select></label>
+</div>
+<details><summary>Drill down to a store or an hour</summary><div class="filters">
+<label>Store<select id="store"><option value="">All stores</option></select></label>
+<label>Order hour · IST<select id="hour"><option value="">All hours</option></select></label>
+</div></details></fieldset>
+<p id="waiting">Loading delivery totals…</p>
+<p id="empty" hidden>There were no night deliveries before week 9. Choose a later week or daytime.</p>
+<div id="summary" hidden>
+<div id="numbers"></div><p id="insight"></p>
+<article><div class="flex"><h2>Explore the numbers</h2><div class="flex"><select id="by" aria-label="Break down by" style="width:auto;margin:0"><option value="city">City</option><option value="store">Store</option><option value="week">Week</option><option value="hour">Hour</option><option value="band">Hour band</option><option value="arm">Experiment group</option></select><button id="download">Export CSV</button></div></div>
+<div style="overflow:auto"><table><thead><tr><th>Group</th><th>Orders</th><th>GMV</th><th>AOV</th><th>CM / order</th><th>Repeat</th><th>On time</th></tr></thead><tbody id="detail"></tbody></table></div>
+</article></div>
+<small>Study period 3 August – 22 November 2026. Night runs from midnight to 03:59 IST. Repeat counts buyers with two or more orders in the current selection.</small>
+</main>
+<iframe id="full" title="Zippto Night Owl Streamlit dashboard" inert></iframe>
+<script type="module" src="./quick.js"></script>
 </body>
 </html>
